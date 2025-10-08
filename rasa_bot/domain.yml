@@ -1,0 +1,58 @@
+version: "3.1"
+
+intents:
+  - greet
+  - goodbye
+  - affirm
+  - deny
+  - check_balance
+  - recent_transactions
+  - budget_advice
+  - account_info
+  - help
+  - out_of_scope
+
+entities:
+  - account_type
+
+slots:
+  user_id:
+    type: text
+    mappings:
+    - type: from_entity
+      entity: user_id
+  
+  username:
+    type: text
+    mappings:
+    - type: from_entity
+      entity: username
+
+responses:
+  utter_greet:
+  - text: "Hello! I'm your financial assistant. How can I help you today?"
+  - text: "Hi there! I'm here to help with your financial questions."
+
+  utter_goodbye:
+  - text: "Goodbye! Have a great day!"
+  - text: "Thanks for chatting with me. Take care!"
+
+  utter_help:
+  - text: "I can help you with:\n- Check account balance\n- View recent transactions\n- Get budgeting advice\n- Account information\n\nWhat would you like to know?"
+
+  utter_default:
+  - text: "I'm not sure I understand. Could you please rephrase that?"
+  - text: "Sorry, I didn't get that. Can you try asking in a different way?"
+
+  utter_out_of_scope:
+  - text: "I'm a financial assistant and I can only help with banking and finance-related questions."
+
+actions:
+  - action_check_balance
+  - action_get_recent_transactions
+  - action_provide_budget_advice
+  - action_get_account_info
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

@@ -1,0 +1,139 @@
+version: "3.1"
+
+nlu:
+- intent: greet
+  examples: |
+    - hey
+    - hello
+    - hi
+    - hello there
+    - good morning
+    - good evening
+    - moin
+    - hey there
+    - let's go
+    - hey dude
+    - goodmorning
+    - goodevening
+    - good afternoon
+
+- intent: goodbye
+  examples: |
+    - cu
+    - good by
+    - cee you later
+    - good night
+    - bye
+    - goodbye
+    - have a nice day
+    - see you around
+    - bye bye
+    - see you later
+    - thanks, bye
+    - talk to you later
+
+- intent: affirm
+  examples: |
+    - yes
+    - y
+    - indeed
+    - of course
+    - that sounds good
+    - correct
+    - yep
+    - sure
+    - absolutely
+    - right
+    - ok
+    - okay
+    - sounds good
+
+- intent: deny
+  examples: |
+    - no
+    - n
+    - never
+    - I don't think so
+    - don't like that
+    - no way
+    - not really
+    - nope
+    - not interested
+    - I don't want that
+
+- intent: check_balance
+  examples: |
+    - what's my balance
+    - check my balance
+    - how much money do I have
+    - show me my account balance
+    - what's my current balance
+    - balance inquiry
+    - account balance
+    - check balance
+    - how much is in my account
+    - what's in my [checking](account_type) account
+    - show [savings](account_type) balance
+    - [checking](account_type) account balance
+
+- intent: recent_transactions
+  examples: |
+    - show my recent transactions
+    - what are my latest transactions
+    - recent activity
+    - show transaction history
+    - last transactions
+    - what did I spend recently
+    - recent expenses
+    - show my spending
+    - transaction history
+    - recent purchases
+    - what transactions did I make
+
+- intent: budget_advice
+  examples: |
+    - give me budget advice
+    - how can I save money
+    - budgeting tips
+    - help me budget
+    - financial advice
+    - money saving tips
+    - how to manage my money
+    - spending advice
+    - help me save
+    - financial tips
+    - budget help
+
+- intent: account_info
+  examples: |
+    - show my accounts
+    - what accounts do I have
+    - account information
+    - my account details
+    - list my accounts
+    - account summary
+    - show all accounts
+    - what accounts are available
+
+- intent: help
+  examples: |
+    - help
+    - what can you do
+    - help me
+    - what are your capabilities
+    - how can you help
+    - what services do you provide
+    - I need help
+    - assistance
+
+- intent: out_of_scope
+  examples: |
+    - what's the weather like
+    - tell me a joke
+    - how old are you
+    - what's your name
+    - play music
+    - order pizza
+    - book a flight
+    - what time is it
+    - how are you feeling

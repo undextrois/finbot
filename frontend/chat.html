@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - Financial Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="user-info">
+                <div class="user-avatar">👤</div>
+                <div class="user-details">
+                    <h3 id="user-name">Loading...</h3>
+                    <span class="status online">Online</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary btn-small" onclick="showAccountSummary()">Accounts</button>
+                <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot-message">
+                <div class="message-content">
+                    <p>Hello! I'm your financial assistant. I can help you with:</p>
+                    <ul>
+                        <li>Check account balances</li>
+                        <li>View recent transactions</li>
+                        <li>Get budgeting advice</li>
+                        <li>Account information</li>
+                    </ul>
+                    <p>What would you like to know?</p>
+                </div>
+                <div class="message-time">Now</div>
+            </div>
+        </div>
+        
+        <div class="quick-actions" id="quick-actions">
+            <button class="quick-action-btn" onclick="sendQuickMessage('check my balance')">
+                💰 Check Balance
+            </button>
+            <button class="quick-action-btn" onclick="sendQuickMessage('show recent transactions')">
+                📊 Recent Transactions
+            </button>
+            <button class="quick-action-btn" onclick="sendQuickMessage('give me budget advice')">
+                💡 Budget Tips
+            </button>
+            <button class="quick-action-btn" onclick="sendQuickMessage('show my accounts')">
+                🏦 Account Info
+            </button>
+        </div>
+        
+        <div class="chat-input-container">
+            <form id="chat-form" class="chat-input-form">
+                <input 
+                    type="text" 
+                    id="message-input" 
+                    placeholder="Type your message..." 
+                    required
+                    autocomplete="off"
+                >
+                <button type="submit" class="send-btn">
+                    <span>Send</span>
+                    <span class="send-icon">→</span>
+                </button>
+            </form>
+        </div>
+        
+        <div class="typing-indicator" id="typing-indicator" style="display: none;">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <span>Assistant is typing...</span>
+        </div>
+    </div>
+    
+    <!-- Account Summary Modal -->
+    <div class="modal" id="account-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Account Summary</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="account-summary">
+                Loading...
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        // Chat functionality
+        let sessionId = null;
+        let user = null;
+        let token = null;
+        
+        // Initialize chat
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check authentication
+            token = localStorage.getItem('token');
+            const userStr = localStorage.getItem('user');
+            
+            if (!token || !userStr) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            user = JSON.parse(userStr);
+            document.getElementById('user-name').textContent = user.full_name || user.username;
+            
+            // Load account summary
+            loadAccountSummary();
+        });
+        
+        // Send message
+        document.getElementById('chat-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                sendMessage(message);
+                input.value = '';
+            }
+        });
+        
+        function sendQuickMessage(message) {
+            sendMessage(message);
+        }
+        
+        async function sendMessage(message) {
+            const chatMessages = document.getElementById('chat-messages');
+            const typingIndicator = document.getElementById('typing-indicator');
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            
+            // Show typing indicator
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        session_id: sessionId
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    sessionId = data.session_id;
+                    
+                    // Add bot responses
+                    data.responses.forEach(response => {
+                        if (response.text) {
+                            addMessage(response.text, 'bot');
+                        }
+                    });
+                } else {
+                    addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+                }
+            } catch (error) {
+                addMessage('Sorry, I\'m having trouble connecting. Please check that the backend services are running.', 'bot');
+            } finally {
+                typingIndicator.style.display = 'none';
+            }
+        }
+        
+        function addMessage(message, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <p>${message.replace(/\n/g, '<br>')}</p>
+                </div>
+                <div class="message-time">${timeString}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        async function loadAccountSummary() {
+            try {
+                const response = await fetch('http://localhost:5000/api/user/accounts', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const accounts = await response.json();
+                    displayAccountSummary(accounts);
+                }
+            } catch (error) {
+                console.error('Failed to load account summary:', error);
+            }
+        }
+        
+        function displayAccountSummary(accounts) {
+            const summaryDiv = document.getElementById('account-summary');
+            
+            if (accounts.length === 0) {
+                summaryDiv.innerHTML = '<p>No accounts found.</p>';
+                return;
+            }
+            
+            let html = '';
+            let totalBalance = 0;
+            
+            accounts.forEach(account => {
+                totalBalance += parseFloat(account.balance);
+                html += `
+                    <div class="account-item">
+                        <h4>${account.account_type.charAt(0).toUpperCase() + account.account_type.slice(1)}</h4>
+                        <p class="account-number">${account.account_number}</p>
+                        <p class="account-balance">${parseFloat(account.balance).toFixed(2)}</p>
+                    </div>
+                `;
+            });
+            
+            html = `
+                <div class="total-balance">
+                    <h3>Total Balance: ${totalBalance.toFixed(2)}</h3>
+                </div>
+                ${html}
+            `;
+            
+            summaryDiv.innerHTML = html;
+        }
+        
+        function showAccountSummary() {
+            document.getElementById('account-modal').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('account-modal').style.display = 'none';
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('account-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+    </script>
+</body>
+</html>

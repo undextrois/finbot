@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMARTI&E Financial Chatbot Demo Frontend</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="hero-section">
+            <div class="hero-content">
+                <h1>SMARTI&E Financial Chatbot</h1>
+                <p>Your AI-powered banking companion</p>
+                <div class="features">
+                    <div class="feature">
+                        <div class="feature-icon">💰</div>
+                        <h3>Balance Check</h3>
+                        <p>Check your account balance instantly</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">📊</div>
+                        <h3>Transaction History</h3>
+                        <p>View your recent transactions</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">💡</div>
+                        <h3>Budget Advice</h3>
+                        <p>Get personalized budgeting tips</p>
+                    </div>
+                </div>
+                <div class="cta-buttons">
+                    <a href="login.html" class="btn btn-primary">Get Started</a>
+                    <button class="btn btn-secondary" onclick="showDemo()">View Demo</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="demo-section" id="demo-section" style="display: none;">
+            <div class="demo-credentials">
+                <h3>Demo Credentials</h3>
+                <p><strong>Username:</strong> demo_user</p>
+                <p><strong>Password:</strong> password123</p>
+                <a href="login.html" class="btn btn-primary">Try Now</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showDemo() {
+            const demoSection = document.getElementById('demo-section');
+            demoSection.style.display = demoSection.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
